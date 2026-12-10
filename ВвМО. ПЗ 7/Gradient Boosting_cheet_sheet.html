@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Градиентный бустинг — шпаргалка</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:#f8f8fc;color:#0f172a;line-height:1.6;
+  }
+  .page{max-width:1140px;margin:0 auto;padding:32px 22px 80px}
+  .hdr{
+    background:linear-gradient(135deg,#4c1d95 0%,#7c3aed 55%,#a78bfa 100%);
+    color:#fff;border-radius:22px;padding:30px 34px;margin-bottom:26px;
+    box-shadow:0 18px 40px -22px rgba(109,40,217,.9);
+  }
+  .hdr .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-weight:700}
+  .hdr h1{margin:8px 0 8px;font-size:clamp(26px,3.6vw,38px);letter-spacing:-.02em}
+  .hdr p{margin:0;opacity:.93;max-width:740px;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
+  .card{
+    background:#fff;border:1px solid #eae7f5;border-radius:16px;padding:20px 22px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+  }
+  .card h2{
+    margin:0 0 14px;font-size:13px;letter-spacing:.09em;text-transform:uppercase;
+    color:#7c3aed;font-weight:800;
+  }
+  .wide{grid-column:1/-1}
+  p{margin:0 0 10px}
+  ul{margin:0;padding-left:20px}
+  li{margin:7px 0}
+  .pros li::marker{color:#7c3aed}
+  .cons li::marker{color:#dc2626}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #f0eefa;vertical-align:top}
+  th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#64748b;font-weight:700}
+  tr:last-child td{border-bottom:none}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:#f4f2fb;padding:2px 6px;border-radius:5px;font-size:12.5px;color:#0f172a;
+  }
+  pre{
+    margin:0;background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:12px;
+    overflow-x:auto;font-size:12.8px;line-height:1.6;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  pre .c{color:#64748b}
+  pre .s{color:#86efac}
+  pre .k{color:#c084fc}
+  pre .n{color:#fbbf24}
+  .formula{
+    background:#f6f2fe;border-left:3px solid #7c3aed;border-radius:0 10px 10px 0;
+    padding:11px 15px;font-family:ui-monospace,Menlo,monospace;font-size:13px;
+    margin:10px 0;overflow-x:auto;
+  }
+  .pill{
+    display:inline-block;background:#f3e8ff;color:#6d28d9;border-radius:999px;
+    padding:3px 11px;font-size:11.5px;font-weight:700;letter-spacing:.02em;
+  }
+  .pill.warn{background:#fef2f2;color:#b91c1c}
+  .pill.info{background:#eff6ff;color:#1d4ed8}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <div class="kicker">Шпаргалка · Ансамбли</div>
+    <h1>Градиентный бустинг (Gradient Boosting)</h1>
+    <p>Последовательный ансамбль: каждое новое слабое дерево обучается на «невязках» —
+       антиградиенте функции потерь по текущим предсказаниям. Это градиентный спуск
+       в функциональном пространстве.</p>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Идея в одном абзаце</h2>
+      <p>Начинаем с константного предсказания F₀. На шаге m вычисляем антиградиент функции
+         потерь для каждого объекта, обучаем на нём слабое дерево hₘ и добавляем его к ансамблю
+         с коэффициентом ν (learning rate). Каждая итерация уменьшает потери.</p>
+      <p>В отличие от случайного леса, деревья <b>зависимы</b> — каждое «исправляет» ошибки
+         предыдущих. Поэтому они слабые (глубина 3–8), а итераций много.</p>
+    </div>
+
+    <div class="card">
+      <h2>Математика</h2>
+      <div class="formula">F₀(x) = argmin_c Σᵢ L(yᵢ, c)</div>
+      <div class="formula">rᵢₘ = −[∂L(yᵢ, F(xᵢ)) / ∂F(xᵢ)]<br><span style="color:#94a3b8">— антиградиент («псевдо-остаток»)</span></div>
+      <div class="formula">hₘ = argmin_h Σᵢ (rᵢₘ − h(xᵢ))²</div>
+      <div class="formula">Fₘ(x) = Fₘ₋₁(x) + ν · hₘ(x)</div>
+      <p style="margin-top:12px">Для бинарной лог-функции потерь:</p>
+      <div class="formula">rᵢ = yᵢ − pᵢ,  pᵢ = σ(F(xᵢ))<br>
+оптимальный лист: γ = Σrᵢ / Σpᵢ(1−pᵢ)</div>
+    </div>
+
+    <div class="card">
+      <h2>Алгоритм по шагам</h2>
+      <ul>
+        <li>Инициализировать F₀ константой (для log-loss — log-odds среднего класса).</li>
+        <li>Для <code>m = 1..M</code>:
+          <ul>
+            <li>посчитать антиградиенты rᵢₘ по всем объектам;</li>
+            <li>обучить слабое дерево hₘ на (xᵢ, rᵢₘ);</li>
+            <li>(опционально) пересчитать значения в листьях под исходную функцию потерь;</li>
+            <li>Fₘ = Fₘ₋₁ + ν·hₘ.</li>
+          </ul>
+        </li>
+        <li>Остановиться по early stopping на валидации.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Функции потерь</h2>
+      <table>
+        <tr><th>Задача</th><th>Loss</th><th>Антиградиент</th></tr>
+        <tr><td>Регрессия</td><td>½(y−ŷ)²</td><td>y − ŷ</td></tr>
+        <tr><td>Регрессия (робастная)</td><td>|y−ŷ|</td><td>sign(y − ŷ)</td></tr>
+        <tr><td>Huber</td><td>гибрид</td><td>обрезанный остаток</td></tr>
+        <tr><td>Бинарная классификация</td><td>Log-loss</td><td>y − p</td></tr>
+        <tr><td>Мультикласс</td><td>Softmax CE</td><td>yₖ − pₖ</td></tr>
+        <tr><td>Счётчики</td><td>Poisson</td><td>y − e^F</td></tr>
+      </table>
+    </div>
+
+    <div class="card wide">
+      <h2>Гиперпараметры</h2>
+      <table>
+        <tr><th>Параметр</th><th>Смысл</th><th>Типичные значения / совет</th></tr>
+        <tr><td><code>n_estimators</code></td><td>Число деревьев M</td><td>500–5000. Всегда вместе с early stopping.</td></tr>
+        <tr><td><code>learning_rate</code> (ν)</td><td>Вклад каждого дерева</td><td>0.01–0.1. Меньше ν → больше деревьев, обычно лучше обобщение.</td></tr>
+        <tr><td><code>max_depth</code></td><td>Глубина деревьев</td><td><b>3–8</b>. В бустинге деревья слабые — это не случайный лес!</td></tr>
+        <tr><td><code>min_samples_leaf</code></td><td>Мин. объектов в листе</td><td>1–20 (или <code>min_child_weight</code> в XGBoost).</td></tr>
+        <tr><td><code>subsample</code></td><td>Доля выборки на дерево</td><td>0.5–0.9 → stochastic GB, регуляризация и скорость.</td></tr>
+        <tr><td><code>colsample_bytree</code></td><td>Доля признаков на дерево</td><td>0.5–0.9 (XGBoost / LightGBM).</td></tr>
+        <tr><td><code>reg_lambda</code></td><td>L2-регуляризация листьев</td><td>1 по умолчанию в XGBoost; 1–10.</td></tr>
+        <tr><td><code>reg_alpha</code></td><td>L1-регуляризация</td><td>0 по умолчанию; для отбора признаков.</td></tr>
+        <tr><td><code>gamma</code> / <code>min_split_gain</code></td><td>Мин. прирост для сплита</td><td>Прунинг: отсекает бесполезные разбиения.</td></tr>
+        <tr><td><code>early_stopping_rounds</code></td><td>Терпение</td><td>50–200 итераций без улучшения на валидации.</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Регуляризация</h2>
+      <ul>
+        <li><b>Маленький learning rate</b> + много деревьев — главный рычаг.</li>
+        <li><b>Слабые деревья</b>: глубина 3–6, <code>min_child_weight</code>.</li>
+        <li><b>Субсэмплинг</b>: <code>subsample</code>, <code>colsample_bytree</code>.</li>
+        <li><b>L1 / L2</b> на значения листьев.</li>
+        <li><b>Прунинг</b>: <code>gamma</code>, <code>min_split_gain</code>.</li>
+        <li><b>Early stopping</b> — обязателен на практике.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Библиотеки</h2>
+      <table>
+        <tr><th>Библиотека</th><th>Особенность</th></tr>
+        <tr><td><b>sklearn</b> GradientBoosting</td><td>Простой, но медленный. Для обучения/понимания.</td></tr>
+        <tr><td><b>XGBoost</b></td><td>Level-wise рост, сильная регуляризация, скорость, зрелость.</td></tr>
+        <tr><td><b>LightGBM</b></td><td>Leaf-wise рост + GOSS + EFB. Очень быстрый на больших данных.</td></tr>
+        <tr><td><b>CatBoost</b></td><td>Ordered boosting, нативная работа с категориями, хорош «из коробки».</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Плюсы</h2>
+      <ul class="pros">
+        <li>Одно из лучших качеств на табличных данных</li>
+        <li>Гибкость: любая дифференцируемая функция потерь</li>
+        <li>Не требует масштабирования признаков</li>
+        <li>XGBoost/LightGBM нативно работают с пропусками</li>
+        <li>Хорошо интерпретируется через SHAP и важности</li>
+        <li>Строит сильные модели при правильном тюнинге</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Минусы</h2>
+      <ul class="cons">
+        <li>Чувствителен к гиперпараметрам — нужен тюнинг</li>
+        <li>Последовательное обучение — медленнее леса (кроме LightGBM)</li>
+        <li>Переобучается при большом ν и глубоких деревьях</li>
+        <li>Не экстраполирует за пределы обучающего диапазона</li>
+        <li>Требует валидационной выборки для early stopping</li>
+      </ul>
+    </div>
+
+    <div class="card wide">
+      <h2>Код (scikit-learn)</h2>
+<pre><span class="k">from</span> sklearn.ensemble <span class="k">import</span> GradientBoostingClassifier
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> train_test_split
+<span class="k">from</span> sklearn.metrics <span class="k">import</span> roc_auc_score
+
+X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=<span class="n">0.2</span>, random_state=<span class="n">42</span>)
+
+model = GradientBoostingClassifier(
+    n_estimators=<span class="n">3000</span>,
+    learning_rate=<span class="n">0.03</span>,
+    max_depth=<span class="n">4</span>,
+    min_samples_leaf=<span class="n">5</span>,
+    subsample=<span class="n">0.8</span>,
+    max_features=<span class="s">'sqrt'</span>,
+    n_iter_no_change=<span class="n">100</span>,       <span class="c"># early stopping</span>
+    validation_fraction=<span class="n">0.15</span>,
+    tol=<span class="n">1e-4</span>,
+    random_state=<span class="n">42</span>,
+)
+model.fit(X_tr, y_tr)
+
+<span class="k">print</span>(<span class="s">'best iter:'</span>, model.n_estimators_)
+<span class="k">print</span>(<span class="s">'val AUC:'</span>, roc_auc_score(y_val, model.predict_proba(X_val)[:, <span class="n">1</span>]))</pre>
+    </div>
+
+    <div class="card wide">
+      <h2>Код (XGBoost / LightGBM)</h2>
+<pre><span class="c"># --- XGBoost ---</span>
+<span class="k">import</span> xgboost <span class="k">as</span> xgb
+
+model = xgb.XGBClassifier(
+    n_estimators=<span class="n">5000</span>, learning_rate=<span class="n">0.03</span>, max_depth=<span class="n">5</span>,
+    subsample=<span class="n">0.8</span>, colsample_bytree=<span class="n">0.8</span>, reg_lambda=<span class="n">1.0</span>,
+    early_stopping_rounds=<span class="n">100</span>, eval_metric=<span class="s">'auc'</span>,
+    tree_method=<span class="s">'hist'</span>, n_jobs=<span class="n">-1</span>,
+)
+model.fit(X_tr, y_tr, eval_set=[(X_val, y_val)], verbose=<span class="k">False</span>)
+
+<span class="c"># --- LightGBM ---</span>
+<span class="k">import</span> lightgbm <span class="k">as</span> lgb
+
+model = lgb.LGBMClassifier(
+    n_estimators=<span class="n">5000</span>, learning_rate=<span class="n">0.03</span>, num_leaves=<span class="n">31</span>,
+    min_child_samples=<span class="n">20</span>, subsample=<span class="n">0.8</span>, colsample_bytree=<span class="n">0.8</span>,
+    reg_lambda=<span class="n">1.0</span>, n_jobs=<span class="n">-1</span>,
+)
+model.fit(X_tr, y_tr, eval_set=[(X_val, y_val)],
+          callbacks=[lgb.early_stopping(<span class="n">100</span>), lgb.log_evaluation(<span class="n">0</span>)])</pre>
+    </div>
+
+    <div class="card wide">
+      <h2>Практические советы</h2>
+      <ul>
+        <li><b>Порядок тюнинга:</b> сначала фиксируйте ν = 0.1 и найдите <code>max_depth</code>/<code>num_leaves</code>,
+            затем добавьте <code>subsample</code>/<code>colsample</code>, затем уменьшайте ν и увеличивайте M.</li>
+        <li><b>Всегда early stopping</b> на отложенной выборке — иначе почти гарантированный переобучение.</li>
+        <li><b>Не гонитесь за глубиной:</b> сильное дерево + мало итераций = переобучение. Слабое + много = лучше.</li>
+        <li><b>Смотрите на валидационный лосс</b>, а не на train — на train он падает всегда.</li>
+        <li><b>Категориальные признаки</b>: CatBoost «из коробки», иначе target/ordered encoding, а не one-hot
+            при большой кардинальности.</li>
+        <li><b>Интерпретация:</b> SHAP values + dependence plots; важность «gain» полезнее «split».</li>
+        <li><b>Дисбаланс:</b> <code>scale_pos_weight</code> (XGBoost) или <code>class_weight</code>, метрика — PR-AUC.</li>
+        <li><b>Временные ряды:</b> только time-based валидация, без случайного шаффла.</li>
+      </ul>
+    </div>
+
+    <div class="card wide">
+      <h2>Бустинг vs Случайный лес</h2>
+      <table>
+        <tr><th>Свойство</th><th>Random Forest</th><th>Gradient Boosting</th></tr>
+        <tr><td>Обучение</td><td>Параллельное, независимые деревья</td><td>Последовательное, зависимые</td></tr>
+        <tr><td>Деревья</td><td>Глубокие, слабо регулируются</td><td>Слабые (глубина 3–8)</td></tr>
+        <tr><td>Основной эффект</td><td>Снижение дисперсии</td><td>Снижение смещения + дисперсии</td></tr>
+        <tr><td>Тюнинг</td><td>Почти не нужен</td><td>Критически важен</td></tr>
+        <tr><td>Переобучение</td><td>Устойчив к росту B</td><td>Переобучается при большом M / ν / глубине</td></tr>
+        <tr><td>Качество</td><td>Хорошее</td><td>Обычно лучше на табличных данных</td></tr>
+        <tr><td>Скорость</td><td>Быстро (параллельно)</td><td>LightGBM/CatBoost — быстро, sklearn — медленно</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
